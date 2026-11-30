@@ -22,6 +22,7 @@
 - **Cards** com a arte oficial, o número, o nome e os tipos traduzidos (Fogo, Água, Planta…), cada um com a sua cor.
 - **Detalhes ao clicar**: altura, peso, habilidades e os 6 status base em barras, com o total.
 - **Navegação** entre Pokémon pela janela de detalhes, com os botões ou as setas ← → do teclado.
+- **Quiz "Quem é esse Pokémon?"**: adivinhe pela silhueta. A cada erro aparece uma dica (geração e região, depois o tipo e por fim a letra inicial); no quarto erro ele é revelado. Tem placar, sequência, recorde salvo no navegador, autocompletar com os 1025 nomes e filtro por geração.
 - **Estados de carregamento e de erro**: cards "fantasma" enquanto os dados chegam e mensagens claras se a internet cair ou o Pokémon não existir.
 - **Acessível**: cards são botões, a janela usa `<dialog>` (Esc fecha e o foco volta ao card) e as animações respeitam o "reduzir movimento" do sistema.
 - **Responsiva**: funciona do celular ao monitor grande.
@@ -32,14 +33,18 @@
 - **Cache em memória** (`Map`): um Pokémon já baixado não é pedido de novo. Por isso voltar da busca para a lista é instantâneo.
 - **Dados simplificados**: a resposta da API é enorme; a função `simplificar()` guarda só o que a Pokédex usa e já converte as unidades (a API usa decímetros e hectogramas).
 - **Segurança**: os textos vindos da API são inseridos com `textContent`, nunca como HTML.
+- **Quiz sem espera**: enquanto você pensa, o próximo Pokémon (dados e imagem) já está sendo baixado. A silhueta é a própria arte oficial com `filter: brightness(0)`, e a revelação é uma transição desse filtro.
+- **Palpites tolerantes**: `Mr. Mime`, `mr mime` e `MR-MIME` contam como o mesmo nome; um nome que não existe não gasta tentativa.
 
 ## 📁 Estrutura
 
 ```
 pokedex/
-├── index.html   # estrutura da página e a janela de detalhes
+├── index.html   # estrutura da página, a janela de detalhes e a do quiz
 ├── style.css    # visual (mesmas cores do meu perfil)
-└── script.js    # API, cache, lista, busca e detalhes
+├── script.js    # API, cache, lista, busca e detalhes
+├── quiz.js      # quiz "Quem é esse Pokémon?"
+└── favicon.svg  # a bola do logo, desenhada em SVG
 ```
 
 ## ▶️ Como rodar

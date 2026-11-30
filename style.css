@@ -30,6 +30,10 @@ a {
   color: var(--verde-claro);
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -58,14 +62,26 @@ a {
   gap: 12px;
 }
 
-/* Ícone de bola feito só com CSS */
+/* Bola em SVG: um brilho verde em volta para destacar do fundo escuro */
 .marca-bola {
-  width: 40px;
-  height: 40px;
-  border: 3px solid var(--fundo);
-  border-radius: 50%;
-  background: linear-gradient(var(--verde-agua) 0 45%, var(--fundo) 45% 55%, var(--texto) 55%);
-  box-shadow: 0 0 0 2px var(--verde-claro);
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px rgba(82, 214, 180, 0.35)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+  transform-origin: 50% 88%;
+}
+
+/* Ao passar o mouse, a bola balança como se tivesse algo dentro */
+.marca:hover .marca-bola {
+  animation: balancar 0.9s ease-in-out;
+}
+
+@keyframes balancar {
+  0%, 100% { transform: rotate(0); }
+  18% { transform: rotate(-16deg); }
+  36% { transform: rotate(13deg); }
+  54% { transform: rotate(-8deg); }
+  72% { transform: rotate(4deg); }
 }
 
 .marca h1 {
@@ -424,6 +440,357 @@ main {
   cursor: not-allowed;
 }
 
+/* ===== Botão do quiz no topo ===== */
+.botao-quiz {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px 9px 10px;
+  border: 1px solid var(--verde-agua);
+  border-radius: 999px;
+  background: rgba(42, 157, 143, 0.12);
+  color: var(--texto);
+  font: 600 0.9rem "Inter", system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s ease-out;
+}
+
+.botao-quiz:hover {
+  background: rgba(42, 157, 143, 0.25);
+}
+
+.botao-quiz:active {
+  transform: scale(0.97);
+}
+
+.interrogacao {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--verde-agua);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* ===== Quiz "Quem é esse Pokémon?" ===== */
+.quiz {
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 24px;
+  background: var(--marinho);
+  color: var(--texto);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+.quiz::backdrop {
+  background: rgba(5, 10, 20, 0.7);
+  backdrop-filter: blur(3px);
+}
+
+.quiz[open] {
+  animation: abrir 0.2s ease-out;
+}
+
+.quiz-corpo {
+  display: grid;
+  gap: 14px;
+  padding: 22px 22px 20px;
+  text-align: center;
+}
+
+.quiz-corpo h2 {
+  padding: 0 40px;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+}
+
+.quiz-placar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.quiz-placar div {
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: var(--fundo);
+}
+
+.quiz-placar dt {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.quiz-placar dd {
+  font: 600 1.15rem "JetBrains Mono", monospace;
+}
+
+/* Palco com raios saindo do centro e um brilho verde atrás da silhueta */
+.quiz-palco {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 240px;
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(82, 214, 180, 0.55), rgba(42, 157, 143, 0.22) 38%, transparent 68%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0.06) 0deg 9deg, transparent 9deg 18deg),
+    var(--fundo);
+}
+
+/* As duas versões usam a mesma lista de filtros para a revelação ser uma transição suave */
+.quiz-palco img {
+  width: 210px;
+  height: 210px;
+  object-fit: contain;
+  filter: brightness(1) drop-shadow(0 10px 12px rgba(0, 0, 0, 0.4));
+  transition:
+    filter 0.6s ease,
+    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.2s;
+}
+
+.quiz-palco img.silhueta {
+  filter: brightness(0) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.35));
+}
+
+.quiz-palco img.revelado {
+  transform: scale(1.06);
+}
+
+.quiz-palco.carregando img {
+  opacity: 0;
+}
+
+.quiz-palco.carregando::after {
+  content: "Sorteando...";
+  position: absolute;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.quiz-resposta {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.quiz-resposta strong {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.quiz-dicas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  list-style: none;
+}
+
+.quiz-dicas:empty {
+  display: none;
+}
+
+.quiz-dicas li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--marinho-claro);
+  border-radius: 999px;
+  background: var(--fundo);
+  font-size: 0.82rem;
+  animation: dica-entra 0.35s ease-out;
+}
+
+.quiz-dicas strong {
+  color: var(--verde-claro);
+}
+
+@keyframes dica-entra {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+}
+
+.quiz-mensagem {
+  min-height: 1.4em;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.quiz-mensagem.erro {
+  color: var(--vermelho-suave);
+}
+
+.quiz-mensagem.acerto {
+  color: var(--verde-claro);
+  font-weight: 600;
+}
+
+.quiz-form {
+  display: flex;
+  gap: 8px;
+}
+
+.quiz-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 16px;
+  border: 1px solid var(--marinho-claro);
+  border-radius: 999px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 0.95rem "Inter", system-ui, sans-serif;
+}
+
+.quiz-form input::placeholder {
+  color: var(--texto-suave);
+}
+
+.quiz-form button {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--verde-agua);
+  color: #fff;
+  font: 600 0.9rem "Inter", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.quiz-form button:hover:not(:disabled) {
+  background: #31b3a3;
+}
+
+.quiz-form :disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Palpite errado: o campo "nega com a cabeça" */
+.quiz-form.tremer {
+  animation: tremer 0.4s ease-in-out;
+}
+
+@keyframes tremer {
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(2px); }
+}
+
+.quiz-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.quiz-tentativas {
+  display: flex;
+  gap: 6px;
+}
+
+.quiz-tentativas span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--verde-claro);
+  transition: background 0.2s;
+}
+
+.quiz-tentativas span.usada {
+  background: var(--marinho-claro);
+}
+
+.quiz-botoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.quiz-botoes button {
+  padding: 8px 14px;
+  border: 1px solid var(--marinho-claro);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texto);
+  font: 500 0.82rem "Inter", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.quiz-botoes button:hover:not(:disabled) {
+  border-color: var(--verde-agua);
+}
+
+.quiz-botoes button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.quiz-botoes .principal {
+  border-color: var(--verde-agua);
+  background: var(--verde-agua);
+  color: #fff;
+  font-weight: 600;
+}
+
+.quiz-botoes .principal:hover {
+  background: #31b3a3;
+}
+
+.quiz-geracao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.quiz-geracao select {
+  padding: 6px 10px;
+  border: 1px solid var(--marinho-claro);
+  border-radius: 999px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+}
+
+:is(select, .quiz-botoes button, .botao-quiz):focus-visible {
+  outline: 2px solid var(--verde-claro);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .quiz-corpo {
+    padding: 18px 16px 16px;
+  }
+
+  .quiz-palco {
+    height: 200px;
+  }
+
+  .quiz-palco img {
+    width: 170px;
+    height: 170px;
+  }
+
+  .quiz-rodape {
+    justify-content: center;
+  }
+}
+
 /* ===== Rodapé ===== */
 .rodape {
   padding: 20px 16px 28px;
@@ -436,8 +803,21 @@ main {
   .card,
   .card.esqueleto,
   .detalhes[open],
-  .barra span {
+  .quiz[open],
+  .barra span,
+  .marca:hover .marca-bola,
+  .quiz-dicas li,
+  .quiz-form.tremer {
     transition: none;
     animation: none;
+  }
+
+  /* A silhueta ainda se revela, mas só esmaecendo, sem crescer */
+  .quiz-palco img {
+    transition: filter 0.3s ease;
+  }
+
+  .quiz-palco img.revelado {
+    transform: none;
   }
 }

@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
 
   <!-- Ícone da aba: a mesma bola verde-água e azul-marinho do topo, em SVG -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23e6edf3' stroke='%230d1b2a' stroke-width='4'/%3E%3Cpath d='M3 32a29 29 0 0 1 58 0z' fill='%232a9d8f'/%3E%3Crect x='3' y='29' width='58' height='6' fill='%230d1b2a'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23e6edf3' stroke='%230d1b2a' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +22,31 @@
 <body>
   <header class="topo">
     <div class="marca">
-      <span class="marca-bola" aria-hidden="true"></span>
+      <!-- Bola desenhada em SVG: metade verde-água, faixa e botão central, com um brilho no alto -->
+      <svg class="marca-bola" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="bola-topo" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5fe0bf" />
+            <stop offset="0.55" stop-color="#2a9d8f" />
+            <stop offset="1" stop-color="#1c6f66" />
+          </linearGradient>
+          <linearGradient id="bola-base" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" />
+            <stop offset="1" stop-color="#c3d0dd" />
+          </linearGradient>
+          <clipPath id="bola-recorte"><circle cx="32" cy="32" r="29" /></clipPath>
+        </defs>
+        <g clip-path="url(#bola-recorte)">
+          <rect width="64" height="32" fill="url(#bola-topo)" />
+          <rect y="32" width="64" height="32" fill="url(#bola-base)" />
+          <rect y="29" width="64" height="6" fill="#0d1b2a" />
+          <ellipse cx="21" cy="15" rx="9" ry="4.6" fill="#fff" opacity="0.45" transform="rotate(-35 21 15)" />
+        </g>
+        <circle cx="32" cy="32" r="29" fill="none" stroke="#0d1b2a" stroke-width="3.5" />
+        <circle cx="32" cy="32" r="10.5" fill="#0d1b2a" />
+        <circle cx="32" cy="32" r="7" fill="url(#bola-base)" />
+        <circle cx="32" cy="32" r="3.6" fill="none" stroke="#9fb1c3" stroke-width="1.3" />
+      </svg>
       <div>
         <h1>Pokédex</h1>
         <p>Feita com a <a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a></p>
@@ -35,6 +59,11 @@
       <input id="campo-busca" type="search" placeholder="Buscar por nome ou número (ex.: pikachu, 25)" autocomplete="off">
       <button type="submit">Buscar</button>
     </form>
+
+    <button type="button" class="botao-quiz" id="abrir-quiz">
+      <span class="interrogacao" aria-hidden="true">?</span>
+      Quem é esse Pokémon?
+    </button>
   </header>
 
   <main>
@@ -76,11 +105,73 @@
     </div>
   </dialog>
 
+  <!-- Quiz: adivinhe o Pokémon pela silhueta; a cada erro aparece uma dica -->
+  <dialog class="quiz" id="quiz" aria-labelledby="quiz-titulo">
+    <button type="button" class="detalhes-fechar" data-acao="fechar" aria-label="Fechar quiz">✕</button>
+
+    <div class="quiz-corpo">
+      <h2 id="quiz-titulo">Quem é esse Pokémon?</h2>
+
+      <dl class="quiz-placar">
+        <div><dt>Acertos</dt><dd id="quiz-acertos">0</dd></div>
+        <div><dt>Sequência</dt><dd id="quiz-sequencia">0</dd></div>
+        <div><dt>Recorde</dt><dd id="quiz-recorde">0</dd></div>
+      </dl>
+
+      <div class="quiz-palco carregando" id="quiz-palco">
+        <img id="quiz-imagem" class="silhueta" alt="" width="210" height="210">
+      </div>
+
+      <div class="quiz-resposta" id="quiz-resposta" hidden>
+        <span class="detalhes-numero" id="quiz-numero"></span>
+        <strong id="quiz-nome"></strong>
+        <div class="tipos" id="quiz-tipos"></div>
+      </div>
+
+      <ul class="quiz-dicas" id="quiz-dicas" aria-label="Dicas"></ul>
+      <p class="quiz-mensagem" id="quiz-mensagem" role="status" aria-live="polite"></p>
+
+      <form class="quiz-form" id="quiz-form" autocomplete="off">
+        <label class="sr-only" for="quiz-palpite">Seu palpite</label>
+        <input id="quiz-palpite" list="quiz-nomes" placeholder="Digite o nome do Pokémon" autocapitalize="off" spellcheck="false">
+        <button type="submit">Chutar</button>
+      </form>
+      <datalist id="quiz-nomes"></datalist>
+
+      <div class="quiz-rodape">
+        <span class="quiz-tentativas" id="quiz-tentativas"></span>
+        <div class="quiz-botoes">
+          <button type="button" data-acao="dica">Pedir dica</button>
+          <button type="button" data-acao="desistir">Desistir</button>
+          <button type="button" data-acao="ver" hidden>Ver na Pokédex</button>
+          <button type="button" data-acao="proximo" class="principal" hidden>Próximo →</button>
+        </div>
+      </div>
+
+      <label class="quiz-geracao">
+        Sortear de
+        <select id="quiz-geracao">
+          <option value="todas">Todas as gerações</option>
+          <option value="1">Geração I · Kanto</option>
+          <option value="2">Geração II · Johto</option>
+          <option value="3">Geração III · Hoenn</option>
+          <option value="4">Geração IV · Sinnoh</option>
+          <option value="5">Geração V · Unova</option>
+          <option value="6">Geração VI · Kalos</option>
+          <option value="7">Geração VII · Alola</option>
+          <option value="8">Geração VIII · Galar</option>
+          <option value="9">Geração IX · Paldea</option>
+        </select>
+      </label>
+    </div>
+  </dialog>
+
   <footer class="rodape">
     Feito por <a href="https://github.com/RyanBragajr" target="_blank" rel="noopener">Ryan Amorim</a> ·
     Dados e imagens da <a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a>
   </footer>
 
   <script src="script.js"></script>
+  <script src="quiz.js"></script>
 </body>
 </html>
