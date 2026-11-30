@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pokédex · Ryan Amorim</title>
+  <meta name="description" content="Pokédex feita com HTML, CSS e JavaScript puro, usando a PokéAPI.">
+  <meta name="theme-color" content="#1d3557">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <span class="marca-bola" aria-hidden="true"></span>
+      <div>
+        <h1>Pokédex</h1>
+        <p>Feita com a <a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a></p>
+      </div>
+    </div>
+
+    <!-- Busca por nome ou número -->
+    <form class="busca" id="busca" role="search">
+      <label class="sr-only" for="campo-busca">Buscar Pokémon por nome ou número</label>
+      <input id="campo-busca" type="search" placeholder="Buscar por nome ou número (ex.: pikachu, 25)" autocomplete="off">
+      <button type="submit">Buscar</button>
+    </form>
+  </header>
+
+  <main>
+    <!-- Mensagens para leitores de tela e estados (carregando, erro, não encontrado) -->
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <section class="grade" id="grade" aria-label="Lista de Pokémon"></section>
+
+    <div class="mais">
+      <button type="button" id="carregar-mais">Carregar mais</button>
+    </div>
+  </main>
+
+  <footer class="rodape">
+    Feito por <a href="https://github.com/RyanBragajr" target="_blank" rel="noopener">Ryan Amorim</a> ·
+    Dados e imagens da <a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
