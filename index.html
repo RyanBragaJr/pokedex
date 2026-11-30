@@ -42,6 +42,34 @@
     </div>
   </main>
 
+  <!-- Detalhes do Pokémon: <dialog> já cuida do foco, do Esc e do fundo escurecido -->
+  <dialog class="detalhes" id="detalhes" aria-labelledby="detalhes-nome">
+    <div class="detalhes-faixa">
+      <button type="button" class="detalhes-fechar" data-acao="fechar" aria-label="Fechar detalhes">✕</button>
+      <img id="detalhes-imagem" alt="" width="180" height="180">
+    </div>
+
+    <div class="detalhes-corpo">
+      <span class="detalhes-numero" id="detalhes-numero"></span>
+      <h2 id="detalhes-nome"></h2>
+      <div class="tipos" id="detalhes-tipos"></div>
+
+      <dl class="medidas">
+        <div><dt>Altura</dt><dd id="detalhes-altura"></dd></div>
+        <div><dt>Peso</dt><dd id="detalhes-peso"></dd></div>
+        <div><dt>Habilidades</dt><dd id="detalhes-habilidades"></dd></div>
+      </dl>
+
+      <h3>Status base</h3>
+      <ul class="status-lista" id="detalhes-status"></ul>
+
+      <nav class="detalhes-navegacao" aria-label="Navegar entre Pokémon">
+        <button type="button" data-acao="anterior">← Anterior</button>
+        <button type="button" data-acao="proximo">Próximo →</button>
+      </nav>
+    </div>
+  </dialog>
+
   <footer class="rodape">
     Feito por <a href="https://github.com/RyanBragajr" target="_blank" rel="noopener">Ryan Amorim</a> ·
     Dados e imagens da <a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a>
