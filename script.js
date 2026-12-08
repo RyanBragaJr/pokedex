@@ -15,9 +15,31 @@ const elStatus = document.getElementById("status");
 const elMais = document.getElementById("carregar-mais");
 const elBusca = document.getElementById("busca");
 const elCampo = document.getElementById("campo-busca");
+const elFiltroGeracao = document.getElementById("filtro-geracao");
 
+// Usada pelo filtro da lista e pelo quiz
+const GERACOES = [
+  { numero: "I", regiao: "Kanto", de: 1, ate: 151 },
+  { numero: "II", regiao: "Johto", de: 152, ate: 251 },
+  { numero: "III", regiao: "Hoenn", de: 252, ate: 386 },
+  { numero: "IV", regiao: "Sinnoh", de: 387, ate: 493 },
+  { numero: "V", regiao: "Unova", de: 494, ate: 649 },
+  { numero: "VI", regiao: "Kalos", de: 650, ate: 721 },
+  { numero: "VII", regiao: "Alola", de: 722, ate: 809 },
+  { numero: "VIII", regiao: "Galar", de: 810, ate: 905 },
+  { numero: "IX", regiao: "Paldea", de: 906, ate: 1025 },
+];
+
+// Faixa de números escolhida num <select> de gerações ("todas" ou 1 a 9)
+function faixaDe(select) {
+  if (select.value === "todas") return { de: 1, ate: TOTAL_POKEDEX_NACIONAL };
+  return GERACOES[Number(select.value) - 1];
+}
+
+let faixa = { de: 1, ate: TOTAL_POKEDEX_NACIONAL };
 let proximoOffset = 0;
 let carregando = false;
+let versaoLista = 0; // muda quando a lista é trocada; respostas de uma lista antiga são ignoradas
 
 // Guarda os Pokémon já baixados para não pedir de novo à API
 const cache = new Map();
@@ -135,30 +157,35 @@ function avisar(mensagem, ehErro = false) {
 // Lista paginada ("Carregar mais")
 // -------------------------------------------------------------
 async function carregarPagina() {
-  if (carregando || proximoOffset >= TOTAL_POKEDEX_NACIONAL) return;
+  if (carregando || proximoOffset >= faixa.ate) return;
+  const versao = versaoLista;
   carregando = true;
   elMais.disabled = true;
   avisar("Carregando Pokémon...");
 
-  const quantidade = Math.min(POR_PAGINA, TOTAL_POKEDEX_NACIONAL - proximoOffset);
+  const quantidade = Math.min(POR_PAGINA, faixa.ate - proximoOffset);
   const esqueletos = mostrarEsqueletos(quantidade);
 
   try {
     const pagina = await buscarJson(`${API}/pokemon?limit=${quantidade}&offset=${proximoOffset}`);
     const pokemons = await Promise.all(pagina.results.map((item) => buscarPokemon(item.name)));
+    if (versao !== versaoLista) return; // a lista foi trocada (filtro ou busca) enquanto baixava
 
     esqueletos.forEach((e) => e.remove());
     pokemons.forEach((p) => elGrade.append(criarCard(p)));
     proximoOffset += quantidade;
-    avisar(`${proximoOffset} de ${TOTAL_POKEDEX_NACIONAL} Pokémon`);
+    avisar(`${proximoOffset - faixa.de + 1} de ${faixa.ate - faixa.de + 1} Pokémon`);
   } catch (erro) {
+    if (versao !== versaoLista) return;
     esqueletos.forEach((e) => e.remove());
     avisar("Não foi possível carregar os Pokémon. Confira sua internet e tente de novo.", true);
     console.error(erro);
   } finally {
-    carregando = false;
-    elMais.disabled = false;
-    elMais.hidden = proximoOffset >= TOTAL_POKEDEX_NACIONAL;
+    if (versao === versaoLista) {
+      carregando = false;
+      elMais.disabled = false;
+      elMais.hidden = proximoOffset >= faixa.ate;
+    }
   }
 }
 
@@ -171,6 +198,8 @@ async function buscar(texto) {
 
   if (!termo) return voltarParaLista();
 
+  versaoLista += 1;
+  carregando = false;
   elGrade.replaceChildren();
   elMais.hidden = true;
   avisar("Buscando...");
@@ -190,11 +219,23 @@ async function buscar(texto) {
 
 // Recarrega a lista do começo (usando o cache, então é rápido)
 function voltarParaLista() {
+  versaoLista += 1;
+  carregando = false;
   elGrade.replaceChildren();
-  proximoOffset = 0;
+  proximoOffset = faixa.de - 1;
   elMais.hidden = false;
   carregarPagina();
 }
+
+for (const [indice, g] of GERACOES.entries()) {
+  elFiltroGeracao.add(new Option(`${g.numero} · ${g.regiao}`, indice + 1));
+}
+
+elFiltroGeracao.addEventListener("change", () => {
+  faixa = faixaDe(elFiltroGeracao);
+  elCampo.value = "";
+  voltarParaLista();
+});
 
 elBusca.addEventListener("submit", (evento) => {
   evento.preventDefault();

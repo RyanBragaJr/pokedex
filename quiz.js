@@ -3,26 +3,21 @@
 //
 // Mostra a silhueta de um Pokémon sorteado. A cada palpite errado
 // aparece uma dica: primeiro a geração, depois o tipo e por fim a
-// letra inicial. No quarto erro, o Pokémon é revelado.
+// letra inicial. Quando as tentativas acabam, o Pokémon é revelado.
 //
 // Usa as funções do script.js (buscarPokemon, criarTipos, numero,
-// abrirDetalhes) e o mesmo cache, então nada é baixado duas vezes.
+// abrirDetalhes, GERACOES, faixaDe) e o mesmo cache, então nada é
+// baixado duas vezes.
 // =============================================================
 
-const MAX_ERROS = 4;
 const CHAVE_RECORDE = "pokedex:quiz-recorde";
 
-const GERACOES = [
-  { numero: "I", regiao: "Kanto", de: 1, ate: 151 },
-  { numero: "II", regiao: "Johto", de: 152, ate: 251 },
-  { numero: "III", regiao: "Hoenn", de: 252, ate: 386 },
-  { numero: "IV", regiao: "Sinnoh", de: 387, ate: 493 },
-  { numero: "V", regiao: "Unova", de: 494, ate: 649 },
-  { numero: "VI", regiao: "Kalos", de: 650, ate: 721 },
-  { numero: "VII", regiao: "Alola", de: 722, ate: 809 },
-  { numero: "VIII", regiao: "Galar", de: 810, ate: 905 },
-  { numero: "IX", regiao: "Paldea", de: 906, ate: 1025 },
-];
+// Fácil já começa com a dica da geração; Difícil não tem dicas
+const NIVEIS = {
+  facil: { tentativas: 6, dicaInicial: true },
+  normal: { tentativas: 4 },
+  dificil: { tentativas: 3, semDicas: true },
+};
 
 const elQuiz = document.getElementById("quiz");
 const q = (id) => document.getElementById(id);
@@ -35,6 +30,8 @@ const elMensagem = q("quiz-mensagem");
 const elDicas = q("quiz-dicas");
 const elTentativas = q("quiz-tentativas");
 const elGeracao = q("quiz-geracao");
+const elDificuldade = q("quiz-dificuldade");
+const nivel = () => NIVEIS[elDificuldade.value];
 const botao = (acao) => elQuiz.querySelector(`[data-acao='${acao}']`);
 
 const estado = {
@@ -98,14 +95,8 @@ function geracaoDe(id) {
   return geracao;
 }
 
-function faixaEscolhida() {
-  const valor = elGeracao.value;
-  if (valor === "todas") return { de: 1, ate: TOTAL_POKEDEX_NACIONAL };
-  return GERACOES[Number(valor) - 1];
-}
-
 function sortearId() {
-  const { de, ate } = faixaEscolhida();
+  const { de, ate } = faixaDe(elGeracao);
   const tamanho = ate - de + 1;
   // Evita repetir Pokémon; se já viu quase todos da faixa, recomeça
   if ([...estado.vistos].filter((id) => id >= de && id <= ate).length >= tamanho - 1) {
@@ -154,6 +145,7 @@ async function novaRodada() {
 
     elImagem.src = rodada.pokemon.imagem;
     elPalco.classList.remove("carregando");
+    if (nivel().dicaInicial) mostrarDica();
     elPalpite.disabled = false;
     elChutar.disabled = false;
     elPalpite.focus();
@@ -192,13 +184,14 @@ function chutar(texto) {
   tremer();
   elPalpite.value = "";
 
-  if (estado.erros >= MAX_ERROS) {
+  const { tentativas, dicaInicial, semDicas } = nivel();
+  if (estado.erros >= tentativas) {
     revelar(false);
     return;
   }
   // Cada erro libera uma dica nova (se a pessoa ainda não pediu)
-  if (estado.dicas < estado.erros) mostrarDica();
-  mensagem(`Não é ${nomeBonito(estado.nomes[idDoPalpite - 1])}. Olha a dica!`, "erro");
+  if (!semDicas && estado.dicas < estado.erros + (dicaInicial ? 1 : 0)) mostrarDica();
+  mensagem(`Não é ${nomeBonito(estado.nomes[idDoPalpite - 1])}.${semDicas ? "" : " Olha a dica!"}`, "erro");
 }
 
 function mostrarDica() {
@@ -271,7 +264,7 @@ function mensagem(texto, tipo = "") {
 }
 
 function mostrarBotoesDeJogo(jogando) {
-  botao("dica").hidden = !jogando;
+  botao("dica").hidden = !jogando || nivel().semDicas === true;
   botao("dica").disabled = false;
   botao("desistir").hidden = !jogando;
   botao("ver").hidden = jogando;
@@ -279,10 +272,11 @@ function mostrarBotoesDeJogo(jogando) {
 }
 
 function desenharTentativas() {
-  const restantes = MAX_ERROS - estado.erros;
-  elTentativas.setAttribute("aria-label", `${restantes} de ${MAX_ERROS} tentativas restantes`);
+  const total = nivel().tentativas;
+  const restantes = total - estado.erros;
+  elTentativas.setAttribute("aria-label", `${restantes} de ${total} tentativas restantes`);
   elTentativas.replaceChildren(
-    ...Array.from({ length: MAX_ERROS }, (_, i) => {
+    ...Array.from({ length: total }, (_, i) => {
       const bolinha = document.createElement("span");
       if (i >= restantes) bolinha.className = "usada";
       return bolinha;
@@ -302,10 +296,15 @@ function tremer() {
   elForm.classList.add("tremer");
 }
 
+// Um recorde por nível; o Normal mantém a chave antiga para não perder o recorde de antes dos níveis
+function chaveRecorde() {
+  return elDificuldade.value === "normal" ? CHAVE_RECORDE : `${CHAVE_RECORDE}:${elDificuldade.value}`;
+}
+
 // O recorde fica salvo no navegador; se o armazenamento estiver bloqueado, o jogo segue sem ele
 function lerRecorde() {
   try {
-    return Number(localStorage.getItem(CHAVE_RECORDE)) || 0;
+    return Number(localStorage.getItem(chaveRecorde())) || 0;
   } catch {
     return 0;
   }
@@ -313,7 +312,7 @@ function lerRecorde() {
 
 function salvarRecorde(valor) {
   try {
-    localStorage.setItem(CHAVE_RECORDE, String(valor));
+    localStorage.setItem(chaveRecorde(), String(valor));
   } catch {
     /* sem armazenamento: o recorde vale só nesta visita */
   }
@@ -357,5 +356,12 @@ elGeracao.addEventListener("change", () => {
   estado.proximo = null;
   estado.vistos.clear();
   if (!estado.revelado) estado.atual = null;
+  novaRodada();
+});
+
+// Trocar o nível zera a sequência e mostra o recorde daquele nível
+elDificuldade.addEventListener("change", () => {
+  Object.assign(estado, { sequencia: 0, recorde: lerRecorde() });
+  atualizarPlacar();
   novaRodada();
 });

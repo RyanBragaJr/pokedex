@@ -17,12 +17,12 @@
 
 ## ✨ O que ela faz
 
-- **Lista os 1025 Pokémon** da Pokédex Nacional, de 24 em 24, com o botão "Carregar mais".
+- **Lista os 1025 Pokémon** da Pokédex Nacional, de 24 em 24, com o botão "Carregar mais", e **filtro por geração** (de Kanto a Paldea).
 - **Busca por nome ou número**, em vários formatos: `Pikachu`, `25`, `#0025` e até `mr mime`.
 - **Cards** com a arte oficial, o número, o nome e os tipos traduzidos (Fogo, Água, Planta…), cada um com a sua cor.
 - **Detalhes ao clicar**: altura, peso, habilidades e os 6 status base em barras, com o total.
 - **Navegação** entre Pokémon pela janela de detalhes, com os botões ou as setas ← → do teclado.
-- **Quiz "Quem é esse Pokémon?"**: adivinhe pela silhueta. A cada erro aparece uma dica (geração e região, depois o tipo e por fim a letra inicial); no quarto erro ele é revelado. Tem placar, sequência, recorde salvo no navegador, autocompletar com os 1025 nomes e filtro por geração.
+- **Quiz "Quem é esse Pokémon?"**: adivinhe pela silhueta. A cada erro aparece uma dica (geração e região, depois o tipo e por fim a letra inicial). Tem **3 níveis**: Fácil (6 tentativas, já começa com a dica da geração), Normal (4 tentativas) e Difícil (3 tentativas, sem dicas). Tem placar, sequência, recorde por nível salvo no navegador, autocompletar com os 1025 nomes e filtro por geração.
 - **Estados de carregamento e de erro**: cards "fantasma" enquanto os dados chegam e mensagens claras se a internet cair ou o Pokémon não existir.
 - **Acessível**: cards são botões, a janela usa `<dialog>` (Esc fecha e o foco volta ao card) e as animações respeitam o "reduzir movimento" do sistema.
 - **Responsiva**: funciona do celular ao monitor grande.

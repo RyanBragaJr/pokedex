@@ -57,6 +57,9 @@
     <form class="busca" id="busca" role="search">
       <label class="sr-only" for="campo-busca">Buscar Pokémon por nome ou número</label>
       <input id="campo-busca" type="search" placeholder="Buscar por nome ou número (ex.: pikachu, 25)" autocomplete="off">
+      <select id="filtro-geracao" aria-label="Filtrar a lista por geração">
+        <option value="todas">Todas as gerações</option>
+      </select>
       <button type="submit">Buscar</button>
     </form>
 
@@ -147,6 +150,15 @@
           <button type="button" data-acao="proximo" class="principal" hidden>Próximo →</button>
         </div>
       </div>
+
+      <label class="quiz-geracao">
+        Nível
+        <select id="quiz-dificuldade">
+          <option value="facil">Fácil · 6 tentativas</option>
+          <option value="normal" selected>Normal · 4 tentativas</option>
+          <option value="dificil">Difícil · 3, sem dicas</option>
+        </select>
+      </label>
 
       <label class="quiz-geracao">
         Sortear de
