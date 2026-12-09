@@ -849,3 +849,83 @@ main {
     transition: filter 0.3s ease;
   }
 }
+
+/* ---------- Listas (gerações e nível) ----------
+   No Chrome e no Edge, a lista abre num cartão no tema da Pokédex; no Firefox e no Safari fica a nativa */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  /* O texto cabe inteiro: a lista cresce com ele em vez de cortar "Todas as geraçõ" */
+  .busca select {
+    max-width: none;
+  }
+
+  select::picker-icon {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin: -3px 2px 0;
+    border: solid var(--texto-suave);
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    transition: rotate 0.2s ease, margin 0.2s ease;
+  }
+
+  select:open::picker-icon {
+    margin-top: 3px;
+    rotate: 225deg;
+  }
+
+  ::picker(select) {
+    min-width: anchor-size(width);
+    margin-block: 6px;
+    padding: 6px;
+    border: 1px solid var(--marinho-claro);
+    border-radius: 14px;
+    background: var(--marinho);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    scrollbar-color: var(--marinho-claro) transparent;
+    scrollbar-width: thin;
+    transition: opacity 0.15s ease, overlay 0.15s allow-discrete, display 0.15s allow-discrete;
+  }
+
+  @starting-style {
+    select:open::picker(select) {
+      opacity: 0;
+    }
+  }
+
+  option {
+    padding: 8px 10px;
+    border-radius: 9px;
+    color: var(--texto);
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  option:is(:hover, :focus-visible) {
+    outline: none;
+    background: var(--marinho-claro);
+  }
+
+  option:checked {
+    color: var(--verde-claro);
+    font-weight: 600;
+  }
+
+  option::checkmark {
+    color: var(--verde-claro);
+  }
+}
